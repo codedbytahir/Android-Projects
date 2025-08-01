@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ModelMorph - AI Model Converter</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-gray-100 text-gray-800 font-sans">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-3xl">
+
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-blue-600">ModelMorph</h1>
+            <p class="text-lg text-gray-600 mt-2">Convert your AI models to the Google AI Edge `.task` format.</p>
+        </header>
+
+        <!-- Main Content -->
+        <main id="main-content" class="bg-white p-6 rounded-lg shadow-lg">
+
+            <!-- Conversion Form -->
+            <form id="conversion-form">
+                <!-- Step 1: Choose Source -->
+                <div class="mb-6">
+                    <h2 class="text-2xl font-semibold mb-3 text-gray-700">1. Choose Model Source</h2>
+                    <div class="flex rounded-md shadow-sm">
+                        <button type="button" id="tab-upload" class="tab-button active-tab">Upload File</button>
+                        <button type="button" id="tab-hf" class="tab-button">Hugging Face</button>
+                    </div>
+
+                    <!-- Upload Panel -->
+                    <div id="panel-upload" class="tab-panel">
+                        <label for="file-upload" class="block text-sm font-medium text-gray-700 mt-4">Upload your model file (`.pt`, `.pb`, `.onnx`)</label>
+                        <div id="drop-zone" class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md">
+                            <div class="space-y-1 text-center">
+                                <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true"><path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                                <div class="flex text-sm text-gray-600">
+                                    <label for="file-upload" class="relative cursor-pointer bg-white rounded-md font-medium text-blue-600 hover:text-blue-500 focus-within:outline-none">
+                                        <span>Upload a file</span>
+                                        <input id="file-upload" name="model_file" type="file" class="sr-only">
+                                    </label>
+                                    <p class="pl-1">or drag and drop</p>
+                                </div>
+                                <p id="file-name" class="text-xs text-gray-500">No file selected</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hugging Face Panel -->
+                    <div id="panel-hf" class="tab-panel hidden">
+                        <label for="hf-repo-id" class="block text-sm font-medium text-gray-700 mt-4">Hugging Face Repository ID</label>
+                        <input type="text" id="hf-repo-id" name="repo_id" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="e.g., google/mobilenet_v2_1.0_224">
+                        <label for="hf-filename" class="block text-sm font-medium text-gray-700 mt-2">Filename (optional)</label>
+                        <input type="text" id="hf-filename" name="filename" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="e.g., model.onnx">
+                    </div>
+                </div>
+
+                <!-- Step 2: Configure Conversion -->
+                <div class="mb-6">
+                    <h2 class="text-2xl font-semibold mb-3 text-gray-700">2. Configure Conversion</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label for="model-type" class="block text-sm font-medium text-gray-700">Model Framework</label>
+                            <select id="model-type" name="model_type" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
+                                <option>PyTorch</option>
+                                <option>TensorFlow</option>
+                                <option>ONNX</option>
+                                <option>Flax</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="quantization" class="block text-sm font-medium text-gray-700">Quantization</label>
+                            <select id="quantization" name="quantization" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
+                                <option>None</option>
+                                <option>Float16</option>
+                                <option>INT8 (Dynamic Range)</option>
+                                <option>INT8 (Full Integer)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="target-device" class="block text-sm font-medium text-gray-700">Target Device</label>
+                            <select id="target-device" name="target_device" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
+                                <option>CPU</option>
+                                <option>GPU</option>
+                                <option>Edge TPU</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="text-center">
+                    <button type="submit" id="submit-button" class="w-full md:w-1/2 inline-flex justify-center py-3 px-6 border border-transparent shadow-sm text-lg font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                        Convert Model
+                    </button>
+                </div>
+            </form>
+
+            <!-- Status/Result Section -->
+            <div id="status-section" class="mt-8 text-center hidden">
+                <div id="spinner" class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+                <p id="status-text" class="mt-4 text-lg text-gray-600">Converting... Please wait.</p>
+            </div>
+
+            <div id="error-section" class="mt-6 hidden">
+                <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
+                    <strong class="font-bold">Error:</strong>
+                    <span id="error-message" class="block sm:inline">Something went wrong.</span>
+                </div>
+            </div>
+
+            <div id="result-section" class="mt-8 hidden">
+                 <h2 class="text-2xl font-semibold mb-3 text-gray-700">Conversion Complete!</h2>
+                 <div class="bg-green-50 p-4 rounded-lg border border-green-200">
+                     <p class="font-medium text-green-800">Your `.task` file is ready for download.</p>
+                     <p id="result-filename" class="text-sm text-gray-600 mt-1"></p>
+                     <div class="mt-4 text-center">
+                         <a id="download-button" href="#" download class="inline-flex items-center px-6 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700">
+                            Download .task File
+                         </a>
+                     </div>
+                 </div>
+            </div>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="text-center mt-8 text-gray-500">
+            <p>ModelMorph MVP</p>
+        </footer>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>
