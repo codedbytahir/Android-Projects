@@ -1,4 +1,35 @@
-Flask==2.1.2
-onnxruntime==1.12.1
-Pillow==8.4.0
-numpy==1.23.4
+fastapi>=0.111.0
+uvicorn[standard]>=0.30.0
+gradio>=4.39.0
+pydantic>=2.7.0
+python-dotenv>=1.0.1
+
+# Core ML stack
+transformers>=4.41.0
+diffusers>=0.27.0
+accelerate>=0.30.0
+safetensors>=0.4.3
+
+# Torch will be installed with CUDA wheels in Dockerfile or manually as per README
+# torch>=2.0.0
+# torchvision>=0.15.0
+# torchaudio>=2.0.0
+
+opencv-python>=4.9.0.80
+ffmpeg-python>=0.2.0
+imageio>=2.34.0
+pillow>=10.3.0
+numpy>=1.26.4
+einops>=0.7.0
+
+# Optional performance/features (installed best-effort)
+# xFormers version is CUDA/torch specific; see Dockerfile/README for install method
+# xformers
+
+# Enhancement models
+realesrgan>=0.3.0
+basicsr>=1.4.2
+
+# Queueing
+redis>=5.0.4
+rq>=1.16.2
